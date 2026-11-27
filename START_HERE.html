@@ -1,0 +1,113 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TSA3 · START_HERE</title><style>:root{--ink:#192538;--blue:#284da4;--line:#dde4ef}*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:var(--ink);font:16px/1.7 'Segoe UI',Arial,sans-serif}main{max-width:940px;margin:30px auto;padding:38px 46px;background:white;border:1px solid var(--line);border-radius:12px}h1{font-size:34px;line-height:1.2;margin-top:0}h2{margin:40px 0 14px;font-size:24px;border-top:1px solid var(--line);padding-top:25px;scroll-margin-top:20px}h3{font-size:19px}a{color:var(--blue)}code{font:13px Consolas,monospace;background:#eef2f8;padding:2px 4px;border-radius:3px;overflow-wrap:anywhere}pre{position:relative;background:#192538;color:#edf3ff;padding:45px 18px 18px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.7}pre code{background:none;padding:0;color:inherit}button{position:absolute;right:10px;top:9px;color:white;background:#334b70;border:1px solid #657da0;border-radius:4px;padding:5px 10px;cursor:pointer}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#eef2f8}li{margin:6px 0}blockquote{margin-left:0;padding-left:18px;border-left:3px solid var(--line)}.label{font-size:11px;letter-spacing:2px;color:#65758d;font-weight:bold}nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:25px;font-size:13px}@media(max-width:650px){main{margin:12px;padding:24px 18px}h1{font-size:28px}h2{font-size:22px}table{display:block;overflow:auto}}@media print{body,main{background:white}main{border:0;padding:0;margin:0;max-width:none}button,nav{display:none}pre{background:#eee;color:black;padding:12px;font-size:10px}h2{break-after:avoid}a{color:black}}</style></head><body><main><p class="label">IT0049 · TSA3 · TASKS FOR TODAY</p><nav><a href="START_HERE.html">Start here</a><a href="README.html">README</a><a href="docs/GITHUB.html">GitHub</a><a href="docs/HOSTING_INFINITYFREE.html">Hosting</a><a href="docs/SCREENSHOTS.html">Screenshots</a><a href="docs/REQUIREMENTS.html">Requirements</a></nav><h1>TSA3 setup and submission</h1>
+<p>This assessment&#39;s application has four public display pages: Welcome with only today&#39;s tasks, Task List with every date, Profile with one database user, and About identifying the developer. Keep it in its own folder alongside the other assessments.</p>
+<p>Important: TSA3 says to use TSA1&#39;s same data. TSA1 was not attached, so this ZIP supplies eight SAMPLE tasks and a placeholder profile email. Review app/Support/DemoData.php and your profile values against TSA1 before final submission.</p>
+<h2>1. Extract into a separate project folder</h2>
+<p>Save IT0049_TSA3_Tasks_For_Today.zip in Downloads. In PowerShell run each command separately:</p>
+<pre><code class="language-powershell">New-Item -ItemType Directory -Path &quot;$env:USERPROFILE\Projects&quot; -Force
+Expand-Archive -LiteralPath &quot;$env:USERPROFILE\Downloads\IT0049_TSA3_Tasks_For_Today.zip&quot; -DestinationPath &quot;$env:USERPROFILE\Projects\tsa3-tasks&quot;
+Set-Location &quot;$env:USERPROFILE\Projects\tsa3-tasks&quot;
+Test-Path .\artisan
+</code></pre>
+<p>The result must be True. Use a new empty target if that folder already contains work you need. Open START_HERE.html in the new folder for this guide in a browser.</p>
+<h2>2. Check tools</h2>
+<pre><code class="language-powershell">php -v
+composer --version
+php tools/check-requirements.php
+</code></pre>
+<p>The app targets PHP 8.2–8.5. Reuse the installations working for your other projects. If php is missing from PATH but XAMPP exists:</p>
+<pre><code class="language-powershell">$env:Path = &quot;C:\xampp\php;&quot; + $env:Path
+php -v
+</code></pre>
+<p>If required extensions are disabled, make a personal ini:</p>
+<pre><code class="language-powershell">New-Item -ItemType Directory -Path &quot;$env:USERPROFILE\LaravelTools&quot; -Force
+php tools/configure-windows-php.php &quot;$env:USERPROFILE\LaravelTools&quot;
+$env:PHPRC = &quot;$env:USERPROFILE\LaravelTools&quot;
+php --ini
+php tools/check-requirements.php
+</code></pre>
+<p>Repeat PATH/PHPRC in any new terminal if needed. For missing Composer, download its official portable PHAR into LaravelTools:</p>
+<pre><code class="language-powershell">Invoke-WebRequest -Uri &quot;https://getcomposer.org/download/latest-stable/composer.phar&quot; -OutFile &quot;$env:USERPROFILE\LaravelTools\composer.phar&quot;
+php &quot;$env:USERPROFILE\LaravelTools\composer.phar&quot; --version
+</code></pre>
+<p>Create LaravelTools first if you did not use the earlier helper. Replace every later composer command with the portable prefix if needed, for example <code>php &quot;$env:USERPROFILE\LaravelTools\composer.phar&quot; install</code>.</p>
+<h2>3. Install and configure your details</h2>
+<pre><code class="language-powershell">composer install
+php tools/setup.php
+notepad .env
+</code></pre>
+<p>In .env, set PROFILE_USERNAME, PROFILE_FULL_NAME, PROFILE_EMAIL and STUDENT_SECTION. Your name and username are prefilled; <a href="mailto:dhave@example.test">dhave@example.test</a> is a placeholder email, not a verified real address. Save and close Notepad, then:</p>
+<pre><code class="language-powershell">php artisan optimize:clear
+php artisan db:seed --class=UserSeeder
+php artisan test
+</code></pre>
+<p>On first setup there are eight sample tasks across three dates and exactly one user. The first Composer installation generates composer.lock, which belongs in GitHub. No separate composer create-project or npm build is needed.</p>
+<p>The preparation environment had no PHP runtime; the feature tests have not been executed there. Run them on your PC, stop on a failure and keep the full error output before continuing.</p>
+<h2>4. Start the application</h2>
+<pre><code class="language-powershell">php artisan serve --host=127.0.0.1 --port=8002
+</code></pre>
+<p>Keep the terminal running. Open <a href="http://127.0.0.1:8002">http://127.0.0.1:8002</a>. This port keeps TSA3 separate from your other local applications.</p>
+<h2>5. Check all four pages</h2>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Expected first-seed result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Welcome /</td>
+<td>Only today&#39;s three SAMPLE tasks; every row has today&#39;s Philippine date</td>
+</tr>
+<tr>
+<td>Task List /tasks</td>
+<td>All eight SAMPLE tasks, sorted earliest to latest date</td>
+</tr>
+<tr>
+<td>Profile /profile</td>
+<td>The one stored username, full name and configured email</td>
+</tr>
+<tr>
+<td>About /about</td>
+<td>Your name identified as the developer</td>
+</tr>
+</tbody></table>
+<p>Compare Welcome and Task List: tasks from yesterday and tomorrow must appear only in the full Task List. Pending and done tasks can both appear on Welcome if scheduled today. The filter uses task_date, not creation time.</p>
+<p>If you demonstrate on a later day, the saved dates will not move automatically. An empty current-day list can be correct. In a second PowerShell in the project folder, intentionally refresh the known sample dates when appropriate:</p>
+<pre><code class="language-powershell">php artisan demo:refresh-dates
+</code></pre>
+<p>Reload both task pages. This only targets recognized sample ID/title pairs; review actual TSA1 dates before shifting them.</p>
+<h2>6. Save screenshot evidence</h2>
+<p>Use Windows+Shift+S → Paint → Ctrl+V → Save PNG. Keep the URL visible. Suggested pictures:</p>
+<ol>
+<li>Setup/migrations and passing test summary.</li>
+<li>Welcome showing only today&#39;s rows and current date.</li>
+<li>Task List showing every task and all three dates in order.</li>
+<li>Profile showing the database user.</li>
+<li>About identifying you as developer.</li>
+<li>GitHub raw project and live hosted pages.</li>
+</ol>
+<p>The handout explicitly requires GitHub and hosted URLs; this is a suggested screenshot checklist, not a teacher-specified screenshot count. Keep credentials, .env and private database data out of screenshots.</p>
+<h2>7. Upload the raw source to GitHub</h2>
+<p>Open a second PowerShell (repeat PATH/PHPRC if needed):</p>
+<pre><code class="language-powershell">Set-Location &quot;$env:USERPROFILE\Projects\tsa3-tasks&quot;
+php tools/package.php github
+explorer &quot;$env:USERPROFILE\Projects&quot;
+</code></pre>
+<p>Open the new tsa3-github-... folder → browser-batches → Batch-01. Create a NEW repository named tsa3-tasks-for-today. Choose uploading an existing file, drag the CONTENTS of Batch-01 into the repository root, and commit. Repeat for every batch. Do not upload the enclosing Batch folder or only the ZIP.</p>
+<p>Enable Hidden items in File Explorer and verify .env.example and .gitignore were included. Check artisan, composer.json, composer.lock, app, bootstrap, config, database, public, resources, routes, storage, tests, tools and README.md. The real .env, vendor, SQLite, exports, caches and logs should be absent. See docs/GITHUB.html for Git commands.</p>
+<h2>8. Host it</h2>
+<p>Follow docs/HOSTING_INFINITYFREE.html. Create a new empty MySQL database and prepare the export locally:</p>
+<pre><code class="language-powershell">php artisan demo:refresh-dates
+php artisan app:export-mysql
+composer install --no-dev
+composer dump-autoload --no-dev
+php artisan optimize:clear
+php tools/package.php hosting
+</code></pre>
+<p>Refresh sample dates only when intended. Import database/exports/tsa3-data.sql ONCE into the new empty database through phpMyAdmin. The hosting package contains a host-only .env template and root .htaccess; fill its key/domain/MySQL credentials. Upload the root rewrite FIRST, then all contents into the correct domain&#39;s htdocs, preserving public/.htaccess. Keep APP_DEBUG=false online.</p>
+<p>On a LATER demonstration day, the optional tsa3-refresh-demo-dates.sql can be imported against an existing hosted database to shift recognized sample dates around the current Philippine day. Do not re-import the full table-creation export into an existing database. The hosting guide explains both files.</p>
+<p>Check Welcome versus Task List on the hosted URL, Profile and About. Confirm /.env and /storage/logs/laravel.log never display file contents. Save screenshots and the hosted link. Restore local test dependencies with composer install after production preparation.</p>
+<h2>9. Submit and keep a backup</h2>
+<p>Submit the raw-source GitHub URL and live hosted URL, with the matching source/data. Compare the sample dataset against TSA1 before submission because the original TSA1 records were not attached here.</p>
+<p>Keep the ZIP, complete project, screenshots and both URLs. Back up .env and database/database.sqlite privately; GitHub excludes them. Your other assessment folders and submissions stay separate.</p>
+</main><script>document.querySelectorAll('pre').forEach(pre=>{const b=document.createElement('button');b.type='button';b.textContent='Copy';b.onclick=async()=>{const text=pre.querySelector('code').textContent;try{await navigator.clipboard.writeText(text);b.textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents(pre.querySelector('code'));const s=window.getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Press Ctrl+C'}};pre.appendChild(b)});</script></body></html>

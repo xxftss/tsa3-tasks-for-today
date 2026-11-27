@@ -1,0 +1,5 @@
+@extends('layouts.app')
+@section('title', 'About')
+@section('content')
+<div class="page-heading"><div><p class="eyebrow">ABOUT THE PROJECT</p><h1>A clearer view<br>of the day<span class="dot">.</span></h1><p>Tasks for Today Management System</p></div></div><section class="panel reading"><h2>What this application does</h2><p>Welcome shows the tasks scheduled for today. The Task List brings together the whole schedule, ordered by date. Profile introduces the person behind the project.</p><h2>The developer</h2><p>Developed by <strong>{{ config('profile.full_name') }}</strong> for IT0049 — Web System Technologies, Technical Summative Assessment 3.</p>@if(config('profile.section'))<p>Section: {{ config('profile.section') }}</p>@endif<h2>Built with Laravel</h2><p>The project uses database migrations, seed data, Eloquent models, controllers and Blade views. The current day follows Philippine time.</p><div class="actions"><a class="button" href="{{ route('home', [], false) }}">See today's tasks</a><a class="text-link" href="{{ route('profile', [], false) }}">View profile →</a></div></section>
+@endsection

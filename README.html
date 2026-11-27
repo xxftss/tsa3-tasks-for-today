@@ -1,0 +1,118 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TSA3 · README</title><style>:root{--ink:#192538;--blue:#284da4;--line:#dde4ef}*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:var(--ink);font:16px/1.7 'Segoe UI',Arial,sans-serif}main{max-width:940px;margin:30px auto;padding:38px 46px;background:white;border:1px solid var(--line);border-radius:12px}h1{font-size:34px;line-height:1.2;margin-top:0}h2{margin:40px 0 14px;font-size:24px;border-top:1px solid var(--line);padding-top:25px;scroll-margin-top:20px}h3{font-size:19px}a{color:var(--blue)}code{font:13px Consolas,monospace;background:#eef2f8;padding:2px 4px;border-radius:3px;overflow-wrap:anywhere}pre{position:relative;background:#192538;color:#edf3ff;padding:45px 18px 18px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.7}pre code{background:none;padding:0;color:inherit}button{position:absolute;right:10px;top:9px;color:white;background:#334b70;border:1px solid #657da0;border-radius:4px;padding:5px 10px;cursor:pointer}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#eef2f8}li{margin:6px 0}blockquote{margin-left:0;padding-left:18px;border-left:3px solid var(--line)}.label{font-size:11px;letter-spacing:2px;color:#65758d;font-weight:bold}nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:25px;font-size:13px}@media(max-width:650px){main{margin:12px;padding:24px 18px}h1{font-size:28px}h2{font-size:22px}table{display:block;overflow:auto}}@media print{body,main{background:white}main{border:0;padding:0;margin:0;max-width:none}button,nav{display:none}pre{background:#eee;color:black;padding:12px;font-size:10px}h2{break-after:avoid}a{color:black}}</style></head><body><main><p class="label">IT0049 · TSA3 · TASKS FOR TODAY</p><nav><a href="START_HERE.html">Start here</a><a href="README.html">README</a><a href="docs/GITHUB.html">GitHub</a><a href="docs/HOSTING_INFINITYFREE.html">Hosting</a><a href="docs/SCREENSHOTS.html">Screenshots</a><a href="docs/REQUIREMENTS.html">Requirements</a></nav><h1>Tasks for Today TSA3</h1>
+<p>IT0049 TSA3: four public Laravel pages backed by Eloquent, migrations and seeders. Welcome shows only today&#39;s tasks, Task List shows every task ordered by date, Profile displays the single user record, and About identifies the developer.</p>
+<h2>Source-data assumption</h2>
+<p>TSA3 explicitly says its data should match TSA1. The TSA1 file/data was not supplied. This build therefore supplies eight SAMPLE tasks across yesterday/today/tomorrow and one profile user. The sample titles/statuses are in app/Support/DemoData.php. Match them to your actual TSA1 records before final submission if your instructor compares the datasets. The email <a href="mailto:dhave@example.test">dhave@example.test</a> is a placeholder; replace it with your intended profile email.</p>
+<h2>Install and run</h2>
+<p>Requirements: PHP 8.2–8.5 with the standard Laravel extensions, PDO SQLite locally, PDO MySQL for hosting, and Composer 2. The project uses Laravel 12 for the existing PHP 8.2 setup. Its CSS is local and needs no Node/npm build.</p>
+<p>Open PowerShell in the extracted project containing artisan:</p>
+<pre><code class="language-powershell">php tools/check-requirements.php
+composer install
+php tools/setup.php
+php artisan test
+php artisan serve --host=127.0.0.1 --port=8002
+</code></pre>
+<p>Open <a href="http://127.0.0.1:8002">http://127.0.0.1:8002</a>. Port 8002 keeps this project separate from the earlier applications on 8000/8001.</p>
+<p>The ZIP contains the application source. Composer installs dependencies and generates composer.lock on its first run. Setup creates .env, an application key and SQLite, then migrates/seeds. Commit the generated lock file with the source. Repeated task seeding preserves existing task dates/content and does not duplicate IDs; the profile seeder updates the one profile from .env and refuses to silently delete extra users.</p>
+<p>PHP/dependency installation was unavailable in the authoring environment. Structural checks were performed, but the 17 supplied Laravel feature tests have NOT been run here. Run them on your PC and keep the full error if anything fails.</p>
+<h2>Required schema</h2>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Fields</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>tasks</td>
+<td>id, title, status default pending, task_date, created_at, updated_at</td>
+</tr>
+<tr>
+<td>users</td>
+<td>id, username unique, full_name, email</td>
+</tr>
+</tbody></table>
+<p>Task casts task_date to a date. User is an Eloquent profile model without timestamps because the specified users schema does not include them. TaskSeeder inserts eight sample tasks on three dates relative to the initial seed day, including that day. UserSeeder supplies exactly one user and validates the configured profile values.</p>
+<h2>Pages and retrieval</h2>
+<table>
+<thead>
+<tr>
+<th>URL</th>
+<th>Controller/view</th>
+<th>Data</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>/</td>
+<td>PageController::welcome / welcome</td>
+<td>Task::forToday()-&gt;orderBy(&#39;id&#39;)-&gt;get()</td>
+</tr>
+<tr>
+<td>/tasks</td>
+<td>TaskController::index / tasks.index</td>
+<td>Every task, ordered by task_date ascending and then id</td>
+</tr>
+<tr>
+<td>/profile</td>
+<td>ProfileController::index / profile</td>
+<td>User::firstOrFail()</td>
+</tr>
+<tr>
+<td>/about</td>
+<td>PageController::about / about</td>
+<td>Static project/developer information</td>
+</tr>
+</tbody></table>
+<p>The reusable Eloquent scope is:</p>
+<pre><code class="language-php">public function scopeForToday(Builder $query): Builder
+{
+    return $query-&gt;whereDate(&#39;task_date&#39;, today()-&gt;toDateString());
+}
+</code></pre>
+<p>This filters task_date, not created_at, and includes both pending and done tasks scheduled for today. The main page queries use Eloquent models rather than raw SQL or the DB Query Builder. The two task pages use distinct Blade views and a shared task-table partial. All model text is escaped. Empty lists have clear messages.</p>
+<h2>Profile and developer details</h2>
+<p>Edit .env:</p>
+<pre><code class="language-dotenv">PROFILE_USERNAME=deybhenley
+PROFILE_FULL_NAME=&quot;Dhave Henley Munar&quot;
+PROFILE_EMAIL=YOUR_INTENDED_PROFILE_EMAIL
+STUDENT_SECTION=YOUR_SECTION
+</code></pre>
+<p>Use a valid email address. Then refresh the single database profile:</p>
+<pre><code class="language-powershell">php artisan optimize:clear
+php artisan db:seed --class=UserSeeder
+</code></pre>
+<p>Profile renders the stored User model, not a hardcoded card. About uses the configured developer name. Update config/profile.php defaults as well if you want a clone without your private .env to display different default student information.</p>
+<h2>Today and demonstration dates</h2>
+<p>The application timezone is Asia/Manila, set in config/app.php. Seeder dates are relative to the day the database is FIRST populated. Later, the real current day advances while saved task dates stay fixed; an empty Welcome page can therefore be correct.</p>
+<p>To deliberately move only recognized sample task dates around the current day:</p>
+<pre><code class="language-powershell">php artisan demo:refresh-dates
+</code></pre>
+<p>The command matches both sample IDs and titles, keeps their titles/statuses, and leaves custom tasks and profile data alone. It is a manual demonstration tool, not something run on public requests. If you replace the sample data with actual TSA1 records, review their intended dates before using it.</p>
+<p>For an existing hosted MySQL database without shell access, the export command also produces a SEPARATE optional tsa3-refresh-demo-dates.sql. Importing that optional file updates recognized sample dates using the current Philippine date (UTC+08:00). It does not recreate tables. Do not re-import the full initial-install export into an existing database.</p>
+<h2>Tests</h2>
+<p>Run php artisan test. The 17 tests cover minimum seed data/date spread, exactly one profile, all public pages, only-today filtering, both statuses, task_date versus created_at, chronological ordering, Philippine/UTC date boundaries, empty states, stored profile data, developer identification, database default status, idempotent seeding, profile updates without duplicates, username uniqueness, escaped text, demo-date refresh and MySQL export/date encoding.</p>
+<p>Tests force a separate in-memory SQLite database and controlled dates. They do not modify the normal local database. Also manually compare Welcome&#39;s current-day rows against the full Task List and capture evidence.</p>
+<h2>GitHub and hosting</h2>
+<p>After successful setup/tests:</p>
+<pre><code class="language-powershell">php tools/package.php github
+</code></pre>
+<p>The sibling tsa3-github-<timestamp> folder has raw-source and browser-batches/Batch-01, etc. Upload each batch&#39;s CONTENTS into the repository root. The helper includes composer.lock, migrations and seeders while excluding .env, vendor, SQLite, SQL exports, logs and caches. See docs/GITHUB.html.</p>
+<p>For hosting:</p>
+<pre><code class="language-powershell">php artisan demo:refresh-dates
+php artisan app:export-mysql
+composer install --no-dev
+composer dump-autoload --no-dev
+php artisan optimize:clear
+php tools/package.php hosting
+</code></pre>
+<p>Use demo:refresh-dates only when intentionally refreshing the known sample dates. Import database/exports/tsa3-data.sql once into a NEW EMPTY MySQL database. It includes the current task/profile records, so keep personal data private and do not publish the SQL. The hosting package includes vendor, root rewrite and a host-only .env template. Fill the domain/key/MySQL settings, upload root .htaccess first and preserve public/.htaccess. Full instructions and optional later date-refresh SQL are in docs/HOSTING_INFINITYFREE.html.</p>
+<p>Restore local tests with composer install after production preparation. Local SQLite and hosted MySQL are independent and do not automatically synchronize. Submit a raw-source GitHub URL and a working hosted URL, with source and live behavior matched.</p>
+<h2>Guides</h2>
+<ul>
+<li>START_HERE.html: beginner extraction, setup, checks and submission.</li>
+<li>docs/GITHUB.html: source upload by browser or Git.</li>
+<li>docs/HOSTING_INFINITYFREE.html: production settings, database import and FTP.</li>
+<li>docs/SCREENSHOTS.html: suggested evidence.</li>
+<li>docs/REQUIREMENTS.html: mapping and the unverified TSA1 dataset assumption.</li>
+</ul>
+<p>References: <a href="https://laravel.com/docs/12.x/eloquent#query-scopes">https://laravel.com/docs/12.x/eloquent#query-scopes</a> and <a href="https://laravel.com/docs/12.x/queries#where-date-where-month-where-day-where-year-where-time">https://laravel.com/docs/12.x/queries#where-date-where-month-where-day-where-year-where-time</a>.</p>
+</main><script>document.querySelectorAll('pre').forEach(pre=>{const b=document.createElement('button');b.type='button';b.textContent='Copy';b.onclick=async()=>{const text=pre.querySelector('code').textContent;try{await navigator.clipboard.writeText(text);b.textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents(pre.querySelector('code'));const s=window.getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Press Ctrl+C'}};pre.appendChild(b)});</script></body></html>
